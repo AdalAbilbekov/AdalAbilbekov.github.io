@@ -30,7 +30,7 @@
   }
   main { max-width: 880px; margin: 0 auto; padding: 48px 16px; }
   h1 { font-size: 22px; margin: 0 0 28px; }
-  .stats { display: flex; flex-wrap: wrap; gap: 16px 64px; margin-bottom: 28px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 16px 48px; margin-bottom: 28px; }
   .stat b { display: block; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); }
   .scroll { overflow-x: auto; }
@@ -53,6 +53,7 @@
 <main>
   <h1>🍅 Помодоро</h1>
   <div class="stats">
+    <div class="stat"><b id="total">–</b><span>всего за всё время</span></div>
     <div class="stat"><b id="today">–</b><span>сегодня</span></div>
     <div class="stat"><b id="year">–</b><span id="year-label">сессий за год</span></div>
     <div class="stat"><b id="streak">–</b><span id="streak-label">дней подряд</span></div>
@@ -95,6 +96,8 @@ function render(days) {
   for (const [k, v] of Object.entries(days)) {
     if (k >= key(start)) { yearCount += v.count; yearMinutes += v.minutes; }
   }
+  const totalMinutes = Object.values(days).reduce((sum, v) => sum + v.minutes, 0);
+  document.getElementById('total').textContent = duration(totalMinutes);
   let streak = 0, d = info(today).count ? today : addDays(today, -1);
   while (info(d).count) { streak++; d = addDays(d, -1); }
   document.getElementById('today').textContent = info(today).count;
