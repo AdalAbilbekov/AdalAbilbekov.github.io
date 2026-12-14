@@ -54,6 +54,7 @@
   <h1>🍅 Помодоро</h1>
   <div class="stats">
     <div class="stat"><b id="total">–</b><span>всего за всё время</span></div>
+    <div class="stat"><b id="average">–</b><span>в среднем в день</span></div>
     <div class="stat"><b id="today">–</b><span>сегодня</span></div>
     <div class="stat"><b id="year">–</b><span id="year-label">сессий за год</span></div>
     <div class="stat"><b id="streak">–</b><span id="streak-label">дней подряд</span></div>
@@ -98,6 +99,14 @@ function render(days) {
   }
   const totalMinutes = Object.values(days).reduce((sum, v) => sum + v.minutes, 0);
   document.getElementById('total').textContent = duration(totalMinutes);
+  // Среднее за все дни с первой сессии до сегодня, включая дни без помодоро
+  const firstKey = Object.keys(days).sort()[0];
+  let daysSinceFirst = 1;
+  if (firstKey) {
+    const [y, m, dd] = firstKey.split('-').map(Number);
+    daysSinceFirst = Math.round((today - new Date(y, m - 1, dd)) / 86400000) + 1;
+  }
+  document.getElementById('average').textContent = duration(Math.floor(totalMinutes / daysSinceFirst));
   let streak = 0, d = info(today).count ? today : addDays(today, -1);
   while (info(d).count) { streak++; d = addDays(d, -1); }
   document.getElementById('today').textContent = info(today).count;
